@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z0-9]{5}$/)",
+        ".write": "$code.matches(/^[A-Z0-9]{5}$/) && (!data.exists() || data.child('createdAt').val() < now - 7200000)",
+        ".validate": "newData.hasChildren(['status', 'duration', 'createdAt', 'words'])",
+        "status":    { ".write": "$code.matches(/^[A-Z0-9]{5}$/)", ".validate": "newData.val() === 'waiting' || newData.val() === 'playing'" },
+        "duration":  { ".validate": "newData.isNumber() && newData.val() >= 60 && newData.val() <= 900" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "endTime":   { ".write": "$code.matches(/^[A-Z0-9]{5}$/)", ".validate": "newData.isNumber()" },
+        "words": {
+          ".validate": "newData.hasChildren() && newData.val() !== null",
+          "$i": {
+            ".validate": "newData.hasChildren(['word', 'meaning', 'r', 'c', 'dir', 'num'])",
+            "word":    { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 12" },
+            "meaning": { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "r":       { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 9" },
+            "c":       { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 9" },
+            "dir":     { ".validate": "newData.val() === 'H' || newData.val() === 'V'" },
+            "num":     { ".validate": "newData.isNumber()" },
+            "$other":  { ".validate": false }
+          }
+        },
+        "$player": {
+          ".write": "($player === 'p1' || $player === 'p2') && $code.matches(/^[A-Z0-9]{5}$/)",
+          ".validate": "($player === 'p1' || $player === 'p2') && newData.hasChildren(['name', 'pct'])",
+          "name":   { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "pct":    { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+          "doneAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
