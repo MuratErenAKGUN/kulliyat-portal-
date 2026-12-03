@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4A0716" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <title>Külliyat Eğitim & Oyun Portalı</title>
+  <style>
+    :root {
+      --cream-bg: #FAF3E0;
+      --cream-card: #FFFDF7;
+      --cream-stripe: #F3E5C8;
+      --burgundy-dark: #4A0716;
+      --burgundy: #6E0D25;
+      --burgundy-light: #8C1430;
+      --red-primary: #C81D25;
+      --red-bright: #E62429;
+      --red-dark: #8F1117;
+      --gold: #C89D3C;
+      --gold-light: #E8C568;
+      --green-ok: #1E7E34;
+      --yellow-warn: #D48206;
+      --text-dark: #2B0910;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(200, 157, 60, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 82% 88%, rgba(110, 13, 37, 0.09) 0%, transparent 50%),
+        repeating-linear-gradient(0deg, rgba(139, 108, 66, 0.03) 0px, rgba(139, 108, 66, 0.03) 1px, transparent 1px, transparent 24px);
+      color: var(--text-dark);
+    }
+
+    .app-shell {
+      width: 100%; max-width: 480px; height: 100%; margin: 0 auto;
+      display: flex; flex-direction: column;
+      padding: calc(8px + var(--safe-top)) 12px calc(10px + var(--safe-bottom)) 12px;
+      position: relative;
+    }
+
+    .view { display: none; flex-direction: column; height: 100%; width: 100%; }
+    .view.active { display: flex; }
+
+    /* Top Nav Header for Sub-Modules */
+    .sub-header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(145deg, var(--burgundy-dark), var(--burgundy));
+      border: 1.5px solid var(--gold); border-radius: 14px;
+      padding: 8px 12px; color: var(--cream-bg);
+      box-shadow: 0 4px 12px rgba(74, 7, 22, 0.2);
+      margin-bottom: 8px;
+    }
+    .back-chip {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(232,197,104,0.5);
+      color: #fff; font-weight: 800; font-size: 12px; padding: 5px 10px;
+      border-radius: 9px; cursor: pointer;
+    }
+    .sub-title { font-size: 15px; font-weight: 800; letter-spacing: 0.4px; }
+    .xp-pill {
+      background: rgba(200, 157, 60, 0.25); border: 1px solid var(--gold-light);
+      color: var(--gold-light); font-size: 11px; font-weight: 800;
+      padding: 4px 8px; border-radius: 999px;
+    }
+
+    /* Portal Home Header */
+    .portal-banner {
+      background: linear-gradient(145deg, var(--burgundy-dark), var(--burgundy));
+      border: 2px solid var(--gold); border-radius: 18px;
+      padding: 12px 14px; color: var(--cream-bg);
+      box-shadow: 0 8px 20px rgba(74, 7, 22, 0.22);
+      position: relative; margin-bottom: 8px;
+    }
+    .banner-top { display: flex; justify-content: space-between; align-items: center; }
+    .rank-badge {
+      background: rgba(200, 157, 60, 0.22); border: 1px solid var(--gold-light);
+      color: var(--gold-light); font-size: 11px; font-weight: 800;
+      padding: 3px 10px; border-radius: 999px;
+    }
+    .streak-badge {
+      font-size: 11.5px; font-weight: 800; color: #FFE6A3;
+    }
+    .portal-title { font-size: 20px; font-weight: 900; margin: 6px 0 2px 0; letter-spacing: 0.4px; }
+    .portal-sub { font-size: 11.5px; color: var(--cream-stripe); opacity: 0.9; }
+    .xp-bar-bg {
+      margin-top: 8px; height: 7px; background: rgba(0,0,0,0.3);
+      border-radius: 999px; overflow: hidden; border: 1px solid rgba(232,197,104,0.35);
+    }
+    .xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); width: 15%; transition: width 0.3s ease; }
+
+    /* Daily Tasks Strip */
+    .daily-strip {
+      background: var(--cream-card); border: 1.5px solid rgba(110, 13, 37, 0.22);
+      border-radius: 13px; padding: 8px 10px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .daily-text { font-size: 11.5px; font-weight: 700; color: var(--burgundy-dark); line-height: 1.3; }
+    .daily-chips { display: flex; gap: 4px; }
+    .d-chip {
+      width: 24px; height: 24px; border-radius: 7px; font-size: 11px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--cream-stripe); color: var(--burgundy); border: 1px solid rgba(110,13,37,0.2);
+    }
+    .d-chip.done { background: var(--green-ok); color: #fff; border-color: var(--green-ok); }
+
+    /* Portal Grid */
+    .scroll-area { flex: 1; overflow-y: auto; padding: 2px; display: flex; flex-direction: column; gap: 8px; }
+    .modules-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+    }
+    .mod-card {
+      background: var(--cream-card); border: 1.5px solid rgba(110, 13, 37, 0.24);
+      border-radius: 15px; padding: 11px 10px; text-align: left;
+      box-shadow: 0 3px 10px rgba(74, 7, 22, 0.06);
+      cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .mod-card:active { transform: scale(0.97); }
+    .mod-icon { font-size: 23px; margin-bottom: 4px; }
+    .mod-name { font-size: 14px; font-weight: 900; color: var(--burgundy-dark); line-height: 1.2; }
+    .mod-desc { font-size: 11px; color: #5C3A42; margin-top: 3px; line-height: 1.25; }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+    }
+    .dock-btn {
+      background: var(--cream-card); border: 1.5px solid var(--burgundy);
+      color: var(--burgundy-dark); border-radius: 12px; padding: 8px 4px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .dock-btn.alert-active {
+      background: linear-gradient(145deg, var(--burgundy), var(--red-primary));
+      color: #fff; border-color: var(--gold);
+    }
+
+    /* Common UI Controls */
+    .panel-box {
+      background: var(--cream-card); border: 1.5px solid rgba(110, 13, 37, 0.22);
+      border-radius: 14px; padding: 11px 12px;
+      box-shadow: 0 3px 10px rgba(74, 7, 22, 0.05);
+    }
+    .panel-label {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.7px; color: var(--burgundy); margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .pill-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .pill-btn {
+      padding: 8px 5px; border-radius: 10px; border: 1.5px solid rgba(110, 13, 37, 0.25);
+      background: var(--cream-bg); color: var(--burgundy-dark); font-weight: 800; font-size: 12.5px;
+      cursor: pointer; text-align: center;
+    }
+    .pill-btn.active {
+      background: linear-gradient(145deg, var(--burgundy), var(--red-primary));
+      color: #fff; border-color: var(--burgundy-dark);
+    }
+    .primary-btn {
+      width: 100%; padding: 13px; border-radius: 14px; border: 2px solid var(--gold);
+      background: linear-gradient(180deg, var(--red-bright), var(--red-primary) 55%, var(--burgundy));
+      color: #fff; font-size: 16px; font-weight: 900; letter-spacing: 0.6px; cursor: pointer;
+      box-shadow: 0 5px 14px rgba(143, 17, 23, 0.3);
+    }
+    .primary-btn:active { transform: scale(0.98); }
+    .secondary-btn {
+      padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--burgundy);
+      background: var(--cream-bg); color: var(--burgundy-dark); font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+
+    /* TABOO SPECIFIC */
+    .team-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .team-input {
+      width: 100%; padding: 8px; border-radius: 10px; border: 1.5px solid rgba(110, 13, 37, 0.25);
+      background: var(--cream-bg); font-weight: 800; font-size: 13.5px; text-align: center; color: var(--text-dark);
+    }
+    .top-hud { display: flex; align-items: flex-start; justify-content: space-between; min-height: 48px; }
+    .hud-tag {
+      background: rgba(110, 13, 37, 0.12); border: 1px solid rgba(110, 13, 37, 0.28);
+      color: var(--burgundy-dark); font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 7px;
+    }
+    .team-score-pill { padding: 4px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; }
+    .team-score-pill.active-team {
+      background: linear-gradient(180deg, var(--burgundy), var(--burgundy-dark));
+      color: #fff; border: 1.5px solid var(--gold);
+    }
+    .team-score-pill.inactive-team { color: var(--burgundy-dark); opacity: 0.75; font-size: 13px; }
+    .pause-btn {
+      width: 40px; height: 40px; border-radius: 11px; border: 2px solid #fff;
+      background: linear-gradient(180deg, var(--red-bright), var(--red-dark));
+      color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .progress-track { width: 100%; height: 10px; background: #E8D9BC; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .progress-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--burgundy), var(--red-bright)); transition: width 0.25s linear; }
+    .timer-circle {
+      margin: 4px auto 0 auto; width: 44px; height: 44px; border-radius: 50%;
+      background: var(--cream-card); border: 2.5px solid var(--burgundy);
+      font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+    .taboo-card {
+      flex: 1; width: 100%; max-width: 360px; margin: 6px auto;
+      background: var(--cream-card); border-radius: 22px; border: 2.5px solid var(--burgundy);
+      box-shadow: 0 10px 24px rgba(74, 7, 22, 0.18); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(180deg, var(--burgundy), var(--burgundy-dark));
+      color: #fff; padding: 11px 10px 9px 10px; text-align: center; border-bottom: 3px solid var(--gold);
+      position: relative;
+    }
+    .star-fav-btn {
+      position: absolute; right: 10px; top: 10px; background: rgba(255,255,255,0.16);
+      border: 1px solid var(--gold-light); color: var(--gold-light); border-radius: 8px;
+      padding: 2px 7px; font-size: 13px; cursor: pointer;
+    }
+    .card-word { font-size: 21px; font-weight: 900; text-transform: uppercase; padding: 0 26px; }
+    .card-meaning { margin-top: 4px; font-size: 11.5px; color: var(--gold-light); font-style: italic; }
+    .taboo-list { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+    .taboo-item {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 16.5px; font-weight: 800; border-bottom: 1.5px solid rgba(110, 13, 37, 0.16);
+    }
+    .taboo-item:last-child { border-bottom: none; }
+    .controls-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 4px 8px; }
+    .action-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .action-btn {
+      width: 64px; height: 54px; border-radius: 13px; border: 2px solid #fff;
+      color: #fff; font-size: 25px; font-weight: 900; cursor: pointer;
+    }
+    .action-btn:disabled { opacity: 0.4; }
+    .btn-pass { background: linear-gradient(180deg, #F5A623, #D48206); }
+    .btn-taboo { background: linear-gradient(180deg, var(--red-bright), var(--red-dark)); }
+    .btn-correct { background: linear-gradient(180deg, #28A745, #196F2D); }
+    .action-label { font-size: 12px; font-weight: 900; color: var(--burgundy-dark); }
+
+    /* LINGO SPECIFIC */
+    .lingo-clue {
+      background: var(--cream-card); border: 1.5px solid var(--gold); border-radius: 12px;
+      padding: 8px 10px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--burgundy-dark);
+    }
+    .lingo-grid {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 6px 0;
+    }
+    .lingo-row { display: flex; justify-content: center; gap: 6px; }
+    .lingo-cell {
+      width: 44px; height: 44px; border-radius: 10px; border: 2px solid rgba(110,13,37,0.3);
+      background: var(--cream-card); font-size: 20px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; color: var(--text-dark);
+    }
+    .lingo-cell.correct { background: var(--green-ok); color: #fff; border-color: var(--green-ok); }
+    .lingo-cell.present { background: var(--yellow-warn); color: #fff; border-color: var(--yellow-warn); }
+    .lingo-cell.absent { background: #7D6B6E; color: #fff; border-color: #7D6B6E; }
+
+    /* Custom Turkish Keyboard */
+    .tr-keyboard { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+    .kb-row { display: flex; justify-content: center; gap: 4px; }
+    .kb-key {
+      flex: 1; max-width: 34px; height: 38px; border-radius: 8px;
+      border: 1px solid rgba(110,13,37,0.3); background: var(--cream-card);
+      color: var(--burgundy-dark); font-weight: 800; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kb-key.wide { max-width: 56px; font-size: 11px; background: var(--burgundy); color: #fff; }
+    .kb-key.correct { background: var(--green-ok); color: #fff; }
+    .kb-key.present { background: var(--yellow-warn); color: #fff; }
+    .kb-key.absent { background: #9E8E91; color: #fff; }
+
+    /* CROSSWORD SPECIFIC */
+    .cw-clue-box {
+      background: var(--burgundy-dark); color: var(--gold-light); border: 1.5px solid var(--gold);
+      border-radius: 11px; padding: 8px 10px; font-size: 12px; font-weight: 700; min-height: 44px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .cw-board {
+      display: grid; gap: 2px; background: var(--burgundy-dark); padding: 4px;
+      border-radius: 12px; border: 2px solid var(--gold); margin: 6px auto;
+      width: 100%; max-width: 360px; aspect-ratio: 1 / 1;
+    }
+    .cw-cell {
+      background: #2B0910; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; position: relative; color: var(--text-dark);
+    }
+    .cw-cell.active-cell { background: var(--cream-card); cursor: pointer; }
+    .cw-cell.word-highlight { background: #FDE9B4; }
+    .cw-cell.selected-cell { background: var(--gold-light); outline: 2px solid var(--red-primary); }
+    .cw-cell.solved-cell { color: var(--green-ok); }
+    .cw-num { position: absolute; top: 1px; left: 2px; font-size: 8px; font-weight: 800; color: var(--burgundy); }
+
+    /* VISUAL FLASHCARDS */
+    .flash-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6px; }
+    .flash-card {
+      width: 100%; max-width: 350px; height: 360px; background: var(--cream-card);
+      border: 2.5px solid var(--burgundy); border-radius: 24px;
+      box-shadow: 0 12px 26px rgba(74,7,22,0.18); padding: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      text-align: center; cursor: pointer; position: relative;
+    }
+    .flash-visual-box {
+      width: 150px; height: 130px; background: var(--cream-bg);
+      border: 1.5px solid var(--gold); border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .flash-word { font-size: 23px; font-weight: 900; color: var(--burgundy-dark); }
+    .flash-back-box {
+      background: var(--cream-bg); border-radius: 14px; padding: 10px; width: 100%;
+      border: 1px solid rgba(110,13,37,0.2);
+    }
+
+    /* QUIZ / MATCHING / VECIZE */
+    .option-btn {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid rgba(110,13,37,0.26);
+      background: var(--cream-card); color: var(--text-dark); font-size: 13px; font-weight: 700;
+      text-align: left; cursor: pointer; transition: all 0.12s ease;
+    }
+    .option-btn.selected { border-color: var(--gold); background: #FDE9B4; }
+    .option-btn.ok { background: var(--green-ok); color: #fff; border-color: var(--green-ok); }
+    .option-btn.wrong { background: var(--red-primary); color: #fff; border-color: var(--red-primary); }
+
+    .vecize-box {
+      background: var(--cream-card); border: 2px solid var(--gold); border-radius: 16px;
+      padding: 14px; font-size: 16px; font-weight: 700; line-height: 1.7; text-align: center;
+    }
+    .blank-slot {
+      display: inline-block; min-width: 74px; padding: 1px 8px; margin: 0 3px;
+      border-bottom: 2.5px dashed var(--red-primary); color: var(--burgundy);
+      font-weight: 900; background: var(--cream-bg); border-radius: 6px;
+    }
+    .word-bank-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+    .chip-word {
+      padding: 8px 14px; border-radius: 10px; background: var(--burgundy); color: #fff;
+      font-weight: 800; font-size: 13.5px; cursor: pointer; border: 1.5px solid var(--gold);
+    }
+    .chip-word.used { opacity: 0.35; pointer-events: none; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(43, 9, 16, 0.82); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 390px; max-height: 86vh; overflow-y: auto;
+      background: var(--cream-card); border: 2.5px solid var(--gold); border-radius: 22px;
+      padding: 18px; display: flex; flex-direction: column; gap: 11px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45); text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ==================== 1. PORTAL ANA MENÜ ==================== -->
+    <section id="viewHome" class="view active">
+      <div class="portal-banner">
+        <div class="banner-top">
+          <span class="rank-badge" id="rankBadgeText">🎓 Mertebe: Mübtedi</span>
+          <span class="streak-badge" id="streakText">🔥 1 Günlük Seri</span>
+        </div>
+        <div class="portal-title">KÜLLİYAT EĞİTİM PORTALI</div>
+        <div class="portal-sub" id="xpSubText">1.000 Kavram &amp; Lügat • 0 XP</div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+      </div>
+
+      <div class="daily-strip">
+        <div class="daily-text" id="dailyTaskDesc">Bugünün Hedefi: 3 farklı modda tefekkür &amp; alıştırma tamamla</div>
+        <div class="daily-chips">
+          <div class="d-chip" id="dChip1">1</div>
+          <div class="d-chip" id="dChip2">2</div>
+          <div class="d-chip" id="dChip3">3</div>
+        </div>
+      </div>
+
+      <div class="scroll-area">
+        <div class="modules-grid">
+          <div class="mod-card" onclick="openView('viewTabooSetup')">
+            <div>
+              <div class="mod-icon">🃏</div>
+              <div class="mod-name">Risale Tabu</div>
+              <div class="mod-desc">1000 lügat açıklamalı kart ile grup yarışması</div>
+            </div>
+          </div>
+
+          <div class="mod-card" onclick="openLingo()">
+            <div>
+              <div class="mod-icon">🟩</div>
+              <div class="mod-name">Külliyat Lingo</div>
+              <div class="mod-desc">Lügat ipucuyla gizli ıstılahı harf harf bul</div>
+            </div>
+          </div>
+
+          <div class="mod-card" onclick="openCrossword()">
+            <div>
+              <div class="mod-icon">🧩</div>
+              <div class="mod-name">Çengel Bulmaca</div>
+              <div class="mod-desc">Kesişen kavramlar ve Türkçe dokunmatik klavye</div>
+            </div>
+          </div>
+
+          <div class="mod-card" onclick="openFlashcards()">
+            <div>
+              <div class="mod-icon">🖼️</div>
+              <div class="mod-name">Görsel Kartlar</div>
+              <div class="mod-desc">İllüstrasyonlu hafıza kartlarıyla tekrar</div>
+            </div>
+          </div>
+
+          <div class="mod-card" onclick="openVecize()">
+            <div>
+              <div class="mod-icon">✍️</div>
+              <div class="mod-name">Vecize Tamamla</div>
+              <div class="mod-desc">Hakikat cümlelerindeki eksik kavramları yerleştir</div>
+            </div>
+          </div>
+
+          <div class="mod-card" onclick="openMatch()">
+            <div>
+              <div class="mod-icon">🔗</div>
+              <div class="mod-name">Lügat Eşleştirme</div>
+              <div class="mod-desc">Kavramlarla açıklamalarını hızlıca eşleştir</div>
+            </div>
+          </div>
+
+          <div class="mod-card" onclick="openEserQuiz()">
+            <div>
+              <div class="mod-icon">📚</div>
+              <div class="mod-name">Hangi Eser?</div>
+              <div class="mod-desc">Sözler, Mektubat, Lem'alar ve Şualar testi</div>
+            </div>
+          </div>
+
+          <div class="mod-card" onclick="openTemsil()">
+            <div>
+              <div class="mod-icon">⚖️</div>
+              <div class="mod-name">Temsil &amp; Hakikat</div>
+              <div class="mod-desc">Külliyattaki benzetmeleri hakikatleriyle buluştur</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-dock">
+        <button class="dock-btn" onclick="openNotebook()">📒 Defterim (<span id="favCountSpan">0</span>)</button>
+        <button class="dock-btn" onclick="openBadges()">🏅 Rozetler</button>
+        <button class="dock-btn alert-active" onclick="openBalance()">⏳ İktisat &amp; Mola</button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. RİSALE TABU KURULUM ==================== -->
+    <section id="viewTabooSetup" class="view">
+      <div class="sub-header">
+        <button class="back-chip" onclick="openView('viewHome')">← Portal</button>
+        <span class="sub-title">RİSALE-İ NUR TABU</span>
+        <span class="xp-pill">1000 Kart</span>
+      </div>
+      <div class="scroll-area">
+        <div class="panel-box">
+          <div class="panel-label"><span>Takım İsimleri</span></div>
+          <div class="team-inputs">
+            <input id="t1Input" class="team-input" type="text" value="1. Takım" maxlength="15" />
+            <input id="t2Input" class="team-input" type="text" value="2. Takım" maxlength="15" />
+          </div>
+        </div>
+        <div class="panel-box">
+          <div class="panel-label"><span>Zorluk Seviyesi</span></div>
+          <div class="pill-group" id="tabooDiffGroup">
+            <button class="pill-btn active" data-val="kolay">KOLAY</button>
+            <button class="pill-btn" data-val="orta">ORTA</button>
+            <button class="pill-btn" data-val="zor">ZOR</button>
+          </div>
+        </div>
+        <div class="panel-box">
+          <div class="panel-label"><span>Tur Süresi &amp; Pas</span></div>
+          <div class="pill-group" id="tabooTimeGroup" style="margin-bottom:7px;">
+            <button class="pill-btn" data-val="45">45 Sn</button>
+            <button class="pill-btn active" data-val="60">60 Sn</button>
+            <button class="pill-btn" data-val="90">90 Sn</button>
+          </div>
+          <div class="pill-group" id="tabooPassGroup">
+            <button class="pill-btn" data-val="2">2 Pas</button>
+            <button class="pill-btn active" data-val="3">3 Pas</button>
+            <button class="pill-btn" data-val="5">5 Pas</button>
+          </div>
+        </div>
+        <div class="panel-box" style="display:flex;gap:8px;">
+          <button class="secondary-btn" style="flex:1;" id="tabooMeaningToggle">📖 Lügat: Açık</button>
+          <button class="secondary-btn" style="flex:1;" id="globalSoundToggle">🔊 Ses: Açık</button>
+        </div>
+      </div>
+      <button class="primary-btn" onclick="startTabooGame()">OYUNU BAŞLAT</button>
+    </section>
+
+    <!-- ==================== 2B. RİSALE TABU OYUN ==================== -->
+    <section id="viewTabooGame" class="view">
+      <div class="top-hud">
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <span class="hud-tag" id="tHudLevel">KOLAY</span>
+          <span class="hud-tag" id="tHudRound">1. TUR</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <div id="tScore1" class="team-score-pill active-team">1. Takım : 0</div>
+          <div id="tScore2" class="team-score-pill inactive-team">2. Takım : 0</div>
+        </div>
+        <button class="pause-btn" onclick="pauseTaboo()">❚❚</button>
+      </div>
+      <div class="progress-track"><div id="tProgressFill" class="progress-fill"></div></div>
+      <div id="tTimerCircle" class="timer-circle">60</div>
+
+      <div class="taboo-card">
+        <div class="card-header">
+          <button class="star-fav-btn" id="tabooStarBtn" onclick="toggleCurrentFav()">☆</button>
+          <div id="tMainWord" class="card-word">KÜLLİYAT</div>
+          <div id="tMainMeaning" class="card-meaning">(açıklama)</div>
+        </div>
+        <div id="tForbiddenList" class="taboo-list"></div>
+        <div style="height:10px;background:var(--burgundy-dark);border-top:2px solid var(--gold);"></div>
+      </div>
+
+      <div class="controls-row">
+        <div class="action-col">
+          <button id="tPassBtn" class="action-btn btn-pass" onclick="tabooAction('pass')">−<span id="tPassNum" style="font-size:16px;">3</span></button>
+          <span class="action-label" id="tPassLbl">PAS 3</span>
+        </div>
+        <div class="action-col">
+          <button class="action-btn btn-taboo" onclick="tabooAction('taboo')">✕</button>
+          <span class="action-label">TABU</span>
+        </div>
+        <div class="action-col">
+          <button class="action-btn btn-correct" onclick="tabooAction('ok')">✓</button>
+          <span class="action-label">DOĞRU</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. KÜLLİYAT LİNGO ==================== -->
+    <section id="viewLingo" class="view">
+      <div class="sub-header">
+        <button class="back-chip" onclick="openView('viewHome')">← Portal</button>
+        <span class="sub-title">KÜLLİYAT LİNGO</span>
+        <button class="back-chip" onclick="openLingo()">Yeni</button>
+      </div>
+      <div class="lingo-clue" id="lingoClueBox">Lügat İpucu Yükleniyor...</div>
+      <div class="lingo-grid" id="lingoGrid"></div>
+      <div id="lingoStatus" style="text-align:center;font-size:12.5px;font-weight:800;color:var(--burgundy);min-height:18px;"></div>
+      <div class="tr-keyboard" id="lingoKeyboard"></div>
+    </section>
+
+    <!-- ==================== 4. ÇENGEL BULMACA ==================== -->
+    <section id="viewCrossword" class="view">
+      <div class="sub-header">
+        <button class="back-chip" onclick="exitCrossword()">← Portal</button>
+        <span class="sub-title">ÇENGEL BULMACA</span>
+        <button class="back-chip" id="cwHintBtn" onclick="revealCrosswordLetter()">İpucu Harf</button>
+      </div>
+
+      <!-- Mode Switcher & Online Lobby Bar -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+        <button class="pill-btn active" id="cwModeSoloBtn" onclick="setCwMode('solo')">👤 Tek Başına</button>
+        <button class="pill-btn" id="cwModeOnlineBtn" onclick="setCwMode('online')">🌐 Online Düello</button>
+      </div>
+
+      <!-- Online Lobby Panel -->
+      <div id="cwOnlineLobby" class="panel-box" style="display:none;margin-bottom:6px;padding:9px;">
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input id="cwPlayerNameInput" class="team-input" style="font-size:12px;padding:6px;" placeholder="Adınız" maxlength="12" />
+          <select id="cwDuelDuration" class="team-input" style="font-size:12px;padding:6px;">
+            <option value="180">3 Dakika</option>
+            <option value="300" selected>5 Dakika</option>
+            <option value="480">8 Dakika</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button class="primary-btn" style="padding:8px;font-size:12.5px;" onclick="createOnlineCwRoom()">➕ Oda Kur</button>
+          <div style="display:flex;gap:4px;">
+            <input id="cwJoinCodeInput" class="team-input" style="font-size:12.5px;padding:6px;text-transform:uppercase;" placeholder="KOD" maxlength="5" />
+            <button class="secondary-btn" style="padding:6px 10px;" onclick="joinOnlineCwRoom()">Katıl</button>
+          </div>
+        </div>
+        <div id="cwRoomStatus" style="font-size:11.5px;font-weight:800;color:var(--burgundy);text-align:center;margin-top:6px;">
+          Oda kurun veya arkadaşınızın 5 haneli kodunu girin.
+        </div>
+      </div>
+
+      <!-- Live Online Duel HUD -->
+      <div id="cwDuelHud" style="display:none;background:var(--cream-card);border:1.5px solid var(--gold);border-radius:11px;padding:6px 9px;margin-bottom:5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:900;color:var(--burgundy-dark);margin-bottom:4px;">
+          <span id="cwMeProgressLbl">Sen: %0</span>
+          <span id="cwDuelTimerBadge" style="background:var(--red-primary);color:#fff;padding:2px 8px;border-radius:999px;">05:00</span>
+          <span id="cwOppProgressLbl">Rakip: Bekleniyor...</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div class="progress-track" style="margin:0;height:7px;"><div id="cwMeBar" class="progress-fill" style="width:0%;background:var(--green-ok);"></div></div>
+          <div class="progress-track" style="margin:0;height:7px;"><div id="cwOppBar" class="progress-fill" style="width:0%;background:var(--red-primary);"></div></div>
+        </div>
+      </div>
+
+      <div class="cw-clue-box">
+        <span id="cwClueText">Bir kutucuğa dokunun</span>
+        <button class="back-chip" id="cwRefreshBtn" onclick="openCrossword()">Yenile</button>
+      </div>
+      <div class="cw-board" id="cwBoard"></div>
+      <div class="tr-keyboard" id="cwKeyboard"></div>
+    </section>
+
+    <!-- ==================== 5. GÖRSEL EZBER KARTLARI ==================== -->
+    <section id="viewFlashcards" class="view">
+      <div class="sub-header">
+        <button class="back-chip" onclick="openView('viewHome')">← Portal</button>
+        <span class="sub-title">GÖRSEL EZBER KARTI</span>
+        <button class="back-chip" onclick="toggleFlashFav()">☆ Kaydet</button>
+      </div>
+      <div class="flash-stage">
+        <div class="flash-card" id="flashCard" onclick="flipFlashcard()">
+          <span class="hud-tag" id="fcLevelBadge">KOLAY • GÖRSEL HAFIZA</span>
+          <div class="flash-visual-box" id="fcSvgContainer"></div>
+          <div class="flash-word" id="fcWordText">TEFEKKÜR</div>
+          <div id="fcFrontHint" style="font-size:12px;color:#6E0D25;font-weight:700;">Anlamını ve yasaklı kelimeleri görmek için karta dokun ↻</div>
+          <div id="fcBackContent" class="flash-back-box" style="display:none;">
+            <div id="fcMeaningText" style="font-size:13px;font-weight:800;color:var(--burgundy-dark);margin-bottom:6px;"></div>
+            <div id="fcTabooTags" style="font-size:11px;color:#5C3A42;font-weight:700;"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="secondary-btn" style="padding:12px;font-size:13.5px;" onclick="nextFlashcard(false)">🔄 Tekrar Sor</button>
+        <button class="primary-btn" style="padding:12px;font-size:14px;" onclick="nextFlashcard(true)">✓ Öğrendim (+15 XP)</button>
+      </div>
+    </section>
+
+    <!-- ==================== 6. VECİZE TAMAMLAMA ==================== -->
+    <section id="viewVecize" class="view">
+      <div class="sub-header">
+        <button class="back-chip" onclick="openView('viewHome')">← Portal</button>
+        <span class="sub-title">VECİZE TAMAMLAMA</span>
+        <span class="xp-pill" id="vecizeSource">Mektubat</span>
+      </div>
+      <div class="scroll-area" style="justify-content:center;">
+        <div class="vecize-box" id="vecizeSentenceBox"></div>
+        <div class="word-bank-chips" id="vecizeChipsBox"></div>
+        <div id="vecizeFeedback" style="text-align:center;font-weight:800;font-size:13.5px;margin-top:10px;min-height:22px;"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="secondary-btn" style="padding:12px;" onclick="resetVecize()">Temizle</button>
+        <button class="primary-btn" style="padding:12px;font-size:14px;" onclick="nextVecize()">Sonraki Vecize →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 7. LÜGAT EŞLEŞTİRME ==================== -->
+    <section id="viewMatch" class="view">
+      <div class="sub-header">
+        <button class="back-chip" onclick="openView('viewHome')">← Portal</button>
+        <span class="sub-title">LÜGAT EŞLEŞTİRME</span>
+        <span class="xp-pill" id="matchScorePill">0 / 4</span>
+      </div>
+      <div class="scroll-area">
+        <div class="panel-label"><span>1. Kavramı Seç</span></div>
+        <div id="matchWordsCol" style="display:flex;flex-direction:column;gap:7px;"></div>
+        <div class="panel-label" style="margin-top:8px;"><span>2. Lügat Karşılığına Dokun</span></div>
+        <div id="matchMeaningsCol" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. HANGİ ESER & TEMSİL-HAKİKAT ==================== -->
+    <section id="viewQuiz" class="view">
+      <div class="sub-header">
+        <button class="back-chip" onclick="openView('viewHome')">← Portal</button>
+        <span class="sub-title" id="quizHeaderTitle">HANGİ ESER?</span>
+        <span class="xp-pill" id="quizCounter">Soru 1</span>
+      </div>
+      <div class="scroll-area" style="justify-content:center;">
+        <div class="panel-box" style="background:var(--burgundy-dark);color:#fff;border:2px solid var(--gold);padding:16px;">
+          <div id="quizQuestionText" style="font-size:15px;font-weight:800;line-height:1.45;text-align:center;"></div>
+        </div>
+        <div id="quizOptionsBox" style="display:flex;flex-direction:column;gap:9px;margin-top:8px;"></div>
+        <div id="quizFeedback" style="text-align:center;font-weight:800;font-size:13px;margin-top:6px;min-height:20px;"></div>
+      </div>
+      <button class="primary-btn" onclick="nextQuizQuestion()">SONRAKİ SORU →</button>
+    </section>
+
+    <!-- ==================== 9. KELİME DEFTERİM & ROZETLER ==================== -->
+    <section id="viewNotebook" class="view">
+      <div class="sub-header">
+        <button class="back-chip" onclick="openView('viewHome')">← Portal</button>
+        <span class="sub-title" id="nbTitle">KELİME DEFTERİM</span>
+        <span class="xp-pill" id="nbBadge">Kayıtlı</span>
+      </div>
+      <div class="scroll-area" id="nbContent"></div>
+    </section>
+
+    <!-- ==================== 10. İKTİSAT & TEFEKKÜR HATIRLATICI ==================== -->
+    <section id="viewBalance" class="view">
+      <div class="sub-header">
+        <button class="back-chip" onclick="openView('viewHome')">← Portal</button>
+        <span class="sub-title">İKTİSAT &amp; DİJİTAL DENGE</span>
+        <span class="xp-pill" id="sessionMinPill">0 Dk</span>
+      </div>
+      <div class="scroll-area">
+        <div class="panel-box">
+          <div class="panel-label"><span>Otomatik Tefekkür Pop-up Süresi</span></div>
+          <p style="font-size:12px;margin:0 0 8px 0;line-height:1.4;">
+            Belirlediğin süre dolduğunda ekrana otomatik olarak tefekkür ve kitap okuma hatırlatıcısı çıkar:
+          </p>
+          <div class="pill-group" id="alertIntervalGroup">
+            <button class="pill-btn" data-val="15">15 Dk</button>
+            <button class="pill-btn active" data-val="30">30 Dk</button>
+            <button class="pill-btn" data-val="45">45 Dk</button>
+          </div>
+          <button class="secondary-btn" style="width:100%;margin-top:8px;" onclick="triggerTefekkurPopup(true)">🔔 Uyarı Penceresini Şimdi Önizle</button>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-label"><span>Bugünkü Gerçek Kitap Mütalaası</span></div>
+          <p style="font-size:12px;margin:0 0 8px 0;">Ekranı kapatıp Risale-i Nur veya Kur'an okuduğunda buradan işaretleyerek seri ve +50 XP kazan:</p>
+          <button class="primary-btn" style="padding:11px;font-size:14px;" onclick="logBookReading()">📖 Bugün Kitap Okudum (+50 XP)</button>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-label"><span>Diğer Uygulamalar İçin 30 Dk Koruması</span></div>
+          <p style="font-size:11.5px;margin:0 0 6px 0;line-height:1.45;color:#4A252D;">
+            Instagram, YouTube veya diğer uygulamalarda 30 dakikayı aştığında telefonunun otomatik uyarı vermesi için:
+          </p>
+          <ol style="font-size:11.5px;padding-left:18px;margin:0;line-height:1.45;">
+            <li>Telefonunda <strong>Ayarlar → Dijital Denge (veya Modlar ve Rutinler)</strong> menüsünü aç.</li>
+            <li><strong>Uygulama Zamanlayıcıları</strong> kısmından sosyal medya uygulamalarına <strong>30 dk</strong> sınırı koy.</li>
+            <li>Veya <em>Rutinler</em>'den <em>"Uygulama 30 dk açılırsa → Bildirim Göster"</em> seçip aşağıdaki cümleyi yapıştır:</li>
+          </ol>
+          <div style="background:var(--cream-bg);border:1px dashed var(--burgundy);padding:8px;border-radius:9px;font-size:11.5px;font-weight:700;margin-top:6px;" id="routineSampleText">
+            "Bugün kitap okudun mu? Allah için bugün ne yaptın? Ekrana bir süre ara verip ahiretimizi düşünelim mi?"
+          </div>
+          <button class="secondary-btn" style="width:100%;margin-top:6px;" onclick="copyRoutineText()">📋 Hatırlatma Cümlesini Kopyala</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 30-MINUTE TEFEKKÜR & DIGITAL BALANCE POP-UP MODAL -->
+  <div id="tefekkurModal" class="modal-overlay">
+    <div class="modal-card">
+      <div style="font-size:38px;">⏳📖</div>
+      <h2 style="margin:0;color:var(--burgundy-dark);font-size:20px;font-weight:900;">Tefekkür &amp; Mola Vakti</h2>
+      <p id="tefekkurQuoteText" style="font-size:14.5px;font-weight:700;line-height:1.5;color:var(--text-dark);background:var(--cream-bg);padding:12px;border-radius:14px;border:1.5px solid var(--gold);margin:4px 0;">
+        Bugün kitap okudun mu? Allah için bugün ne yaptın? Ekrana bir süre ara verip ahiretimizi düşünelim mi?
+      </p>
+      <div id="breakTimerBox" style="display:none;font-size:24px;font-weight:900;color:var(--green-ok);padding:6px;">05:00</div>
+      <button class="primary-btn" id="startBreakBtn" onclick="startFiveMinBreak()">🌿 5 Dakika Tefekkür Molası Başlat</button>
+      <button class="secondary-btn" style="padding:11px;" onclick="closeTefekkurModal()">Anladım, Devam Et</button>
+    </div>
+  </div>
+
+  <!-- TABOO ROUND / PAUSE MODAL -->
+  <div id="tabooModal" class="modal-overlay">
+    <div class="modal-card" id="tabooModalBody"></div>
+  </div>
+
+  <script src="./kelimeler.js"></script>
+  <script src="./ek_veriler.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    const WORD_BANK = window.DEFAULT_WORD_BANK || { kolay: [], orta: [], zor: [] };
+    const EXTRA = window.RİSALE_EK_VERİLER || { vecizeler: [], eser_sorulari: [], temsiller: [], tefekkur_uyarilari: [] };
+    const ALL_WORDS = [...WORD_BANK.kolay, ...WORD_BANK.orta, ...WORD_BANK.zor];
+
+    // Persistent User Progress
+    const storeKey = 'kulliyat_portal_state_v1';
+    let userState = JSON.parse(localStorage.getItem(storeKey) || 'null') || {
+      xp: 0,
+      streak: 1,
+      lastDate: new Date().toDateString(),
+      favorites: [],
+      dailyModes: [],
+      alertMinutes: 30,
+      sound: true,
+      booksLogged: 0
+    };
+
+    const todayStr = new Date().toDateString();
+    if (userState.lastDate !== todayStr) {
+      userState.streak += 1;
+      userState.lastDate = todayStr;
+      userState.dailyModes = [];
+      saveUserState();
+    }
+
+    function saveUserState() {
+      localStorage.setItem(storeKey, JSON.stringify(userState));
+      refreshPortalUI();
+    }
+
+    function getRankName(xp) {
+      if (xp < 150) return 'Mübtedi';
+      if (xp < 400) return 'Mütalaacı';
+      if (xp < 800) return 'Müzakereci';
+      if (xp < 1500) return 'Lügat Âşinası';
+      return 'Hakikat Yolcusu';
+    }
+
+    function addXP(amount, modeTag) {
+      userState.xp += amount;
+      if (modeTag && !userState.dailyModes.includes(modeTag)) {
+        userState.dailyModes.push(modeTag);
+      }
+      saveUserState();
+    }
+
+    function refreshPortalUI() {
+      const rank = getRankName(userState.xp);
+      document.getElementById('rankBadgeText').textContent = `🎓 Mertebe: ${rank}`;
+      document.getElementById('streakText').textContent = `🔥 ${userState.streak} Günlük Seri`;
+      document.getElementById('xpSubText').textContent = `1.000 Kavram & Lügat • ${userState.xp} XP`;
+      document.getElementById('xpBarFill').style.width = Math.min(100, (userState.xp % 200) / 2) + '%';
+      document.getElementById('favCountSpan').textContent = userState.favorites.length;
+
+      for (let i = 1; i <= 3; i++) {
+        const chip = document.getElementById('dChip' + i);
+        if (userState.dailyModes.length >= i) chip.classList.add('done');
+        else chip.classList.remove('done');
+      }
+    }
+    refreshPortalUI();
+
+    // Sound Engine
+    let audioCtx = null;
+    function beep(type) {
+      if (!userState.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'ok') {
+          o.frequency.setValueAtTime(600, now); o.frequency.setValueAtTime(880, now + 0.08);
+          g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          o.start(now); o.stop(now + 0.22);
+        } else if (type === 'bad') {
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(160, now);
+          g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          o.start(now); o.stop(now + 0.24);
+        } else {
+          o.frequency.setValueAtTime(420, now);
+          g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          o.start(now); o.stop(now + 0.12);
+        }
+      } catch (e) {}
+    }
+
+    function openView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ==================== 30-MINUTE TEFEKKÜR & DIGITAL BALANCE TIMER ====================
+    let activeSeconds = 0;
+    let breakTimerId = null;
+
+    setInterval(() => {
+      activeSeconds++;
+      const mins = Math.floor(activeSeconds / 60);
+      const pill = document.getElementById('sessionMinPill');
+      if (pill) pill.textContent = mins + ' Dk';
+
+      const targetSec = userState.alertMinutes * 60;
+      if (activeSeconds > 0 && activeSeconds % targetSec === 0) {
+        triggerTefekkurPopup(false);
+      }
+    }, 1000);
+
+    function triggerTefekkurPopup(isPreview) {
+      const list = EXTRA.tefekkur_uyarilari;
+      const msg = list[Math.floor(Math.random() * list.length)];
+      document.getElementById('tefekkurQuoteText').textContent = msg;
+      document.getElementById('breakTimerBox').style.display = 'none';
+      document.getElementById('startBreakBtn').style.display = 'block';
+      document.getElementById('tefekkurModal').classList.add('active');
+      beep('ok');
+    }
+
+    function startFiveMinBreak() {
+      let rem = 300;
+      const box = document.getElementById('breakTimerBox');
+      document.getElementById('startBreakBtn').style.display = 'none';
+      box.style.display = 'block';
+      clearInterval(breakTimerId);
+      breakTimerId = setInterval(() => {
+        rem--;
+        const m = String(Math.floor(rem / 60)).padStart(2, '0');
+        const s = String(rem % 60).padStart(2, '0');
+        box.textContent = `${m}:${s}`;
+        if (rem <= 0) {
+          clearInterval(breakTimerId);
+          addXP(30, 'tefekkur');
+          box.textContent = 'Tefekkür Tamamlandı (+30 XP)';
+        }
+      }, 1000);
+    }
+
+    function closeTefekkurModal() {
+      clearInterval(breakTimerId);
+      document.getElementById('tefekkurModal').classList.remove('active');
+    }
+
+    function openBalance() {
+      openView('viewBalance');
+      document.querySelectorAll('#alertIntervalGroup .pill-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.val) === userState.alertMinutes);
+        b.onclick = () => {
+          userState.alertMinutes = Number(b.dataset.val);
+          saveUserState();
+          openBalance();
+        };
+      });
+    }
+
+    function logBookReading() {
+      userState.booksLogged = (userState.booksLogged || 0) + 1;
+      addXP(50, 'kitap');
+      beep('ok');
+      alert('Maşallah! Bugünkü kitap mütalaanız kaydedildi (+50 XP).');
+    }
+
+    function copyRoutineText() {
+      const txt = document.getElementById('routineSampleText').textContent.trim();
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      alert('Hatırlatma cümlesi kopyalandı! Telefonunuzun Rutinler/Bildirim ayarlarına yapıştırabilirsiniz.');
+    }
+
+    // ==================== MODULE 1: RİSALE TABU ====================
+    let tCfg = { diff: 'kolay', dur: 60, pass: 3, showMeaning: true };
+    let tState = { scores: [0, 0], team: 0, round: 1, left: 60, passes: 3, timer: null, paused: false, deck: [], card: null, log: [] };
+
+    function bindGroup(id, key, num) {
+      const g = document.getElementById(id);
+      g.querySelectorAll('.pill-btn').forEach(b => b.onclick = () => {
+        g.querySelectorAll('.pill-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        tCfg[key] = num ? Number(b.dataset.val) : b.dataset.val;
+      });
+    }
+    bindGroup('tabooDiffGroup', 'diff', false);
+    bindGroup('tabooTimeGroup', 'dur', true);
+    bindGroup('tabooPassGroup', 'pass', true);
+
+    document.getElementById('tabooMeaningToggle').onclick = e => {
+      tCfg.showMeaning = !tCfg.showMeaning;
+      e.target.textContent = tCfg.showMeaning ? '📖 Lügat: Açık' : '📕 Lügat: Kapalı';
+    };
+    document.getElementById('globalSoundToggle').onclick = e => {
+      userState.sound = !userState.sound;
+      e.target.textContent = userState.sound ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+      saveUserState();
+    };
+
+    function startTabooGame() {
+      tState.scores = [0, 0]; tState.team = 0; tState.round = 1;
+      tState.deck = shuffle(WORD_BANK[tCfg.diff]);
+      openView('viewTabooGame');
+      startTabooTurn();
+    }
+
+    function startTabooTurn() {
+      tState.left = tCfg.dur; tState.passes = tCfg.pass; tState.log = []; tState.paused = false;
+      nextTabooCard();
+      updateTabooHUD();
+      clearInterval(tState.timer);
+      tState.timer = setInterval(() => {
+        if (tState.paused) return;
+        tState.left--;
+        document.getElementById('tTimerCircle').textContent = tState.left;
+        document.getElementById('tProgressFill').style.width = ((tState.left / tCfg.dur) * 100) + '%';
+        if (tState.left <= 0) {
+          clearInterval(tState.timer);
+          beep('bad');
+          addXP(20, 'tabu');
+          showTabooRoundModal();
+        }
+      }, 1000);
+    }
+
+    function nextTabooCard() {
+      if (tState.deck.length === 0) tState.deck = shuffle(WORD_BANK[tCfg.diff]);
+      tState.card = tState.deck.pop();
+      document.getElementById('tMainWord').textContent = tState.card.word;
+      const mEl = document.getElementById('tMainMeaning');
+      mEl.style.display = tCfg.showMeaning ? 'block' : 'none';
+      mEl.textContent = `(${tState.card.meaning})`;
+      document.getElementById('tForbiddenList').innerHTML = tState.card.taboo.map(w => `<div class="taboo-item">${w}</div>`).join('');
+      document.getElementById('tabooStarBtn').textContent = userState.favorites.includes(tState.card.word) ? '★' : '☆';
+    }
+
+    function toggleCurrentFav() {
+      if (!tState.card) return;
+      toggleFavWord(tState.card.word);
+      document.getElementById('tabooStarBtn').textContent = userState.favorites.includes(tState.card.word) ? '★' : '☆';
+    }
+
+    function toggleFavWord(w) {
+      const idx = userState.favorites.indexOf(w);
+      if (idx >= 0) userState.favorites.splice(idx, 1);
+      else userState.favorites.push(w);
+      saveUserState();
+    }
+
+    function updateTabooHUD() {
+      const n1 = document.getElementById('t1Input').value || '1. Takım';
+      const n2 = document.getElementById('t2Input').value || '2. Takım';
+      const b1 = document.getElementById('tScore1');
+      const b2 = document.getElementById('tScore2');
+      b1.textContent = `${n1} : ${tState.scores[0]}`;
+      b2.textContent = `${n2} : ${tState.scores[1]}`;
+      b1.className = 'team-score-pill ' + (tState.team === 0 ? 'active-team' : 'inactive-team');
+      b2.className = 'team-score-pill ' + (tState.team === 1 ? 'active-team' : 'inactive-team');
+      document.getElementById('tHudLevel').textContent = tCfg.diff.toUpperCase();
+      document.getElementById('tHudRound').textContent = `${tState.round}. TUR`;
+      document.getElementById('tPassNum').textContent = tState.passes;
+      document.getElementById('tPassLbl').textContent = `PAS ${tState.passes}`;
+      document.getElementById('tPassBtn').disabled = tState.passes <= 0;
+    }
+
+    function tabooAction(act) {
+      if (tState.paused || tState.left <= 0) return;
+      if (act === 'ok') { beep('ok'); tState.scores[tState.team]++; tState.log.push({ w: tState.card.word, s: '✓ +1' }); }
+      else if (act === 'taboo') { beep('bad'); tState.scores[tState.team]--; tState.log.push({ w: tState.card.word, s: '✕ -1' }); }
+      else if (act === 'pass' && tState.passes > 0) { beep('tap'); tState.passes--; tState.log.push({ w: tState.card.word, s: 'Pas' }); }
+      updateTabooHUD();
+      nextTabooCard();
+    }
+
+    function pauseTaboo() {
+      tState.paused = true;
+      const m = document.getElementById('tabooModal');
+      document.getElementById('tabooModalBody').innerHTML = `
+        <h2 style="margin:0;color:var(--burgundy-dark);">Oyun Duraklatıldı</h2>
+        <button class="primary-btn" onclick="tState.paused=false;document.getElementById('tabooModal').classList.remove('active')">DEVAM ET</button>
+        <button class="secondary-btn" onclick="clearInterval(tState.timer);document.getElementById('tabooModal').classList.remove('active');openView('viewHome')">Ana Menüye Dön</button>
+      `;
+      m.classList.add('active');
+    }
+
+    function showTabooRoundModal() {
+      const m = document.getElementById('tabooModal');
+      const rows = tState.log.map(x => `<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;padding:3px 6px;background:var(--cream-bg);border-radius:6px;"><span>${x.w}</span><span>${x.s}</span></div>`).join('');
+      document.getElementById('tabooModalBody').innerHTML = `
+        <h2 style="margin:0;color:var(--burgundy-dark);">Tur Tamamlandı!</h2>
+        <div style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">${rows || 'Kart oynanmadı'}</div>
+        <button class="primary-btn" onclick="document.getElementById('tabooModal').classList.remove('active');if(tState.team===1)tState.round++;tState.team=1-tState.team;startTabooTurn()">SIRADAKİ TAKIM</button>
+        <button class="secondary-btn" onclick="document.getElementById('tabooModal').classList.remove('active');openView('viewHome')">Portal'a Dön</button>
+      `;
+      m.classList.add('active');
+    }
+
+    // ==================== MODULE 2: KÜLLİYAT LİNGO ====================
+    const TR_KB = [
+      ['E','R','T','Y','U','I','O','P','Ğ','Ü'],
+      ['A','S','D','F','G','H','J','K','L','Ş','İ'],
+      ['SİL','Z','C','V','B','N','M','Ö','Ç','GİR']
+    ];
+    let lingoTarget = null, lingoGuesses = [], lingoCurrent = '', lingoOver = false;
+
+    function normalizeTrWord(str) {
+      return str.replace(/[^A-ZÇĞİÖŞÜ]/g, '');
+    }
+
+    function openLingo() {
+      openView('viewLingo');
+      const candidates = ALL_WORDS.filter(x => {
+        const clean = normalizeTrWord(x.word);
+        return clean.length >= 5 && clean.length <= 7 && !x.word.includes(' ');
+      });
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      lingoTarget = { word: normalizeTrWord(picked.word), meaning: picked.meaning };
+      lingoGuesses = [];
+      lingoCurrent = lingoTarget.word[0]; // First letter revealed as classic Lingo clue
+      lingoOver = false;
+      document.getElementById('lingoClueBox').textContent = `📖 Lügat İpucu (${lingoTarget.word.length} Harf): ${lingoTarget.meaning}`;
+      document.getElementById('lingoStatus').textContent = `İlk harf verildi: ${lingoTarget.word[0]}...`;
+      renderLingo();
+    }
+
+    function renderLingo() {
+      const len = lingoTarget.word.length;
+      const grid = document.getElementById('lingoGrid');
+      let html = '';
+      for (let r = 0; r < 5; r++) {
+        html += '<div class="lingo-row">';
+        for (let c = 0; c < len; c++) {
+          let ch = '', cls = '';
+          if (r < lingoGuesses.length) {
+            const g = lingoGuesses[r];
+            ch = g[c];
+            if (ch === lingoTarget.word[c]) cls = 'correct';
+            else if (lingoTarget.word.includes(ch)) cls = 'present';
+            else cls = 'absent';
+          } else if (r === lingoGuesses.length) {
+            ch = lingoCurrent[c] || '';
+          }
+          html += `<div class="lingo-cell ${cls}">${ch}</div>`;
+        }
+        html += '</div>';
+      }
+      grid.innerHTML = html;
+
+      const kb = document.getElementById('lingoKeyboard');
+      kb.innerHTML = TR_KB.map(row => `<div class="kb-row">${row.map(k => {
+        const wide = (k === 'SİL' || k === 'GİR') ? 'wide' : '';
+        return `<button class="kb-key ${wide}" onclick="lingoKey('${k}')">${k}</button>`;
+      }).join('')}</div>`).join('');
+    }
+
+    function lingoKey(k) {
+      if (lingoOver) return;
+      const len = lingoTarget.word.length;
+      if (k === 'SİL') {
+        if (lingoCurrent.length > 1) lingoCurrent = lingoCurrent.slice(0, -1);
+      } else if (k === 'GİR') {
+        if (lingoCurrent.length < len) {
+          document.getElementById('lingoStatus').textContent = `Lütfen ${len} harfi tamamlayın.`;
+          return;
+        }
+        lingoGuesses.push(lingoCurrent);
+        if (lingoCurrent === lingoTarget.word) {
+          lingoOver = true;
+          beep('ok');
+          addXP(35, 'lingo');
+          document.getElementById('lingoStatus').textContent = `Tebrikler! Doğru Kavram: ${lingoTarget.word} (+35 XP)`;
+        } else if (lingoGuesses.length >= 5) {
+          lingoOver = true;
+          beep('bad');
+          document.getElementById('lingoStatus').textContent = `Bilemediniz. Doğru Cevap: ${lingoTarget.word}`;
+        } else {
+          lingoCurrent = lingoTarget.word[0];
+          document.getElementById('lingoStatus').textContent = `${5 - lingoGuesses.length} tahmin hakkınız kaldı.`;
+        }
+      } else {
+        if (lingoCurrent.length < len) lingoCurrent += k;
+      }
+      renderLingo();
+    }
+
+    // ==================== MODULE 3: ÇENGEL BULMACA (SOLO + ONLINE DÜELLO) ====================
+    const FB_DB_URL = "https://risale-bulmaca-default-rtdb.europe-west1.firebasedatabase.app";
+    const CW_SIZE = 9;
+    let cwGrid = [], cwWords = [], cwSelected = { r: 0, c: 0, dir: 'H' };
+    let cwMode = 'solo';
+    let cwOnline = {
+      roomCode: null,
+      role: null,
+      playerName: 'Oyuncu',
+      pollTimer: null,
+      countdownTimer: null,
+      endTime: 0,
+      finished: false,
+      totalCells: 1
+    };
+
+    function setCwMode(mode) {
+      cwMode = mode;
+      document.getElementById('cwModeSoloBtn').classList.toggle('active', mode === 'solo');
+      document.getElementById('cwModeOnlineBtn').classList.toggle('active', mode === 'online');
+      document.getElementById('cwOnlineLobby').style.display = mode === 'online' ? 'block' : 'none';
+      document.getElementById('cwDuelHud').style.display = 'none';
+      document.getElementById('cwRefreshBtn').style.display = mode === 'solo' ? 'inline-block' : 'none';
+      document.getElementById('cwHintBtn').style.display = mode === 'solo' ? 'inline-block' : 'none';
+      stopOnlineTimers();
+      if (mode === 'solo') {
+        generateCrossword();
+        renderCrossword();
+      }
+    }
+
+    function exitCrossword() {
+      stopOnlineTimers();
+      openView('viewHome');
+    }
+
+    function stopOnlineTimers() {
+      if (cwOnline.pollTimer) clearInterval(cwOnline.pollTimer);
+      if (cwOnline.countdownTimer) clearInterval(cwOnline.countdownTimer);
+      cwOnline.pollTimer = null;
+      cwOnline.countdownTimer = null;
+    }
+
+    function openCrossword() {
+      openView('viewCrossword');
+      setCwMode('solo');
+    }
+
+    function countTotalCwCells() {
+      let cnt = 0;
+      for (let r = 0; r < CW_SIZE; r++) {
+        for (let c = 0; c < CW_SIZE; c++) {
+          if (cwGrid[r][c]) cnt++;
+        }
+      }
+      return Math.max(1, cnt);
+    }
+
+    function calcMyCwPercent() {
+      let ok = 0;
+      for (let r = 0; r < CW_SIZE; r++) {
+        for (let c = 0; c < CW_SIZE; c++) {
+          if (cwGrid[r][c] && cwGrid[r][c].val === cwGrid[r][c].ans) ok++;
+        }
+      }
+      return Math.round((ok / cwOnline.totalCells) * 100);
+    }
+
+    async function createOnlineCwRoom() {
+      if (!navigator.onLine) {
+        alert('Online düello için internet bağlantısı gereklidir.');
+        return;
+      }
+      stopOnlineTimers();
+      generateCrossword();
+      cwOnline.totalCells = countTotalCwCells();
+      cwOnline.finished = false;
+      cwOnline.role = 'p1';
+      cwOnline.playerName = document.getElementById('cwPlayerNameInput').value.trim() || '1. Oyuncu';
+      const durSec = Number(document.getElementById('cwDuelDuration').value) || 300;
+      const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+      cwOnline.roomCode = code;
+
+      const cleanGrid = cwGrid.map(row => row.map(cell => cell ? { ans: cell.ans, num: cell.num || null } : null));
+      const payload = {
+        status: 'waiting',
+        duration: durSec,
+        createdAt: Date.now(),
+        grid: cleanGrid,
+        words: cwWords,
+        p1: { name: cwOnline.playerName, pct: 0, doneAt: null },
+        p2: null
+      };
+
+      document.getElementById('cwRoomStatus').innerHTML = `Oda kuruluyor...`;
+      try {
+        await fetch(`${FB_DB_URL}/rooms/${code}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        document.getElementById('cwRoomStatus').innerHTML = `Oda Kodu: <span style="font-size:16px;background:var(--burgundy);color:#fff;padding:2px 8px;border-radius:6px;letter-spacing:1.5px;">${code}</span> — Arkadaşınız bekleniyor...`;
+        renderCrossword();
+        startRoomPolling();
+      } catch (e) {
+        document.getElementById('cwRoomStatus').textContent = 'Bağlantı hatası oluştu. İnternetinizi kontrol edin.';
+      }
+    }
+
+    async function joinOnlineCwRoom() {
+      if (!navigator.onLine) {
+        alert('Online düello için internet bağlantısı gereklidir.');
+        return;
+      }
+      const code = document.getElementById('cwJoinCodeInput').value.trim().toUpperCase();
+      if (code.length < 4) {
+        alert('Lütfen geçerli 5 haneli oda kodunu girin.');
+        return;
+      }
+      stopOnlineTimers();
+      cwOnline.playerName = document.getElementById('cwPlayerNameInput').value.trim() || '2. Oyuncu';
+      document.getElementById('cwRoomStatus').textContent = 'Odaya bağlanılıyor...';
+
+      try {
+        const res = await fetch(`${FB_DB_URL}/rooms/${code}.json`);
+        const room = await res.json();
+        if (!room || !room.grid) {
+          document.getElementById('cwRoomStatus').textContent = 'Bu koda ait aktif oda bulunamadı!';
+          return;
+        }
+        cwOnline.roomCode = code;
+        cwOnline.role = 'p2';
+        cwOnline.finished = false;
+        cwWords = room.words;
+        cwGrid = room.grid.map(row => row.map(cell => cell ? { ans: cell.ans, val: '', num: cell.num || null } : null));
+        cwOnline.totalCells = countTotalCwCells();
+        cwSelected = { r: cwWords[0].r, c: cwWords[0].c, dir: cwWords[0].dir };
+
+        const endTime = Date.now() + (room.duration * 1000);
+        await fetch(`${FB_DB_URL}/rooms/${code}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status: 'playing',
+            endTime: endTime,
+            p2: { name: cwOnline.playerName, pct: 0, doneAt: null }
+          })
+        });
+
+        beginOnlineMatchUI(room.duration, endTime, room.p1 ? room.p1.name : 'Rakip');
+        renderCrossword();
+        startRoomPolling();
+      } catch (e) {
+        document.getElementById('cwRoomStatus').textContent = 'Odaya katılırken hata oluştu.';
+      }
+    }
+
+    function beginOnlineMatchUI(duration, endTime, oppName) {
+      cwOnline.endTime = endTime;
+      document.getElementById('cwOnlineLobby').style.display = 'none';
+      document.getElementById('cwDuelHud').style.display = 'block';
+      document.getElementById('cwMeProgressLbl').textContent = `${cwOnline.playerName}: %0`;
+      document.getElementById('cwOppProgressLbl').textContent = `${oppName}: %0`;
+      document.getElementById('cwMeBar').style.width = '0%';
+      document.getElementById('cwOppBar').style.width = '0%';
+
+      clearInterval(cwOnline.countdownTimer);
+      cwOnline.countdownTimer = setInterval(() => {
+        const rem = Math.max(0, Math.ceil((cwOnline.endTime - Date.now()) / 1000));
+        const m = String(Math.floor(rem / 60)).padStart(2, '0');
+        const s = String(rem % 60).padStart(2, '0');
+        document.getElementById('cwDuelTimerBadge').textContent = `${m}:${s}`;
+        if (rem <= 0 && !cwOnline.finished) {
+          cwOnline.finished = true;
+          stopOnlineTimers();
+          evaluateOnlineTimeout();
+        }
+      }, 500);
+    }
+
+    function startRoomPolling() {
+      clearInterval(cwOnline.pollTimer);
+      cwOnline.pollTimer = setInterval(async () => {
+        if (!cwOnline.roomCode) return;
+        try {
+          const res = await fetch(`${FB_DB_URL}/rooms/${cwOnline.roomCode}.json`);
+          const room = await res.json();
+          if (!room) return;
+
+          if (cwOnline.role === 'p1' && room.status === 'playing' && document.getElementById('cwDuelHud').style.display === 'none') {
+            beginOnlineMatchUI(room.duration, room.endTime, room.p2 ? room.p2.name : 'Rakip');
+          }
+
+          if (room.status === 'playing') {
+            const me = room[cwOnline.role] || { pct: 0 };
+            const oppKey = cwOnline.role === 'p1' ? 'p2' : 'p1';
+            const opp = room[oppKey] || { name: 'Rakip', pct: 0 };
+
+            document.getElementById('cwMeProgressLbl').textContent = `${cwOnline.playerName}: %${me.pct}`;
+            document.getElementById('cwOppProgressLbl').textContent = `${opp.name}: %${opp.pct}`;
+            document.getElementById('cwMeBar').style.width = me.pct + '%';
+            document.getElementById('cwOppBar').style.width = opp.pct + '%';
+
+            if (opp.pct >= 100 && !cwOnline.finished) {
+              cwOnline.finished = true;
+              stopOnlineTimers();
+              beep('bad');
+              alert(`Süre yarışı bitti! ${opp.name} bulmacayı sizden önce tamamladı.`);
+            }
+          }
+        } catch (e) {}
+      }, 1500);
+    }
+
+    async function syncMyOnlineProgress(isComplete) {
+      if (cwMode !== 'online' || !cwOnline.roomCode || !cwOnline.role) return;
+      const pct = isComplete ? 100 : calcMyCwPercent();
+      document.getElementById('cwMeProgressLbl').textContent = `${cwOnline.playerName}: %${pct}`;
+      document.getElementById('cwMeBar').style.width = pct + '%';
+      try {
+        await fetch(`${FB_DB_URL}/rooms/${cwOnline.roomCode}/${cwOnline.role}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pct: pct,
+            doneAt: isComplete ? Date.now() : null
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function evaluateOnlineTimeout() {
+      try {
+        const res = await fetch(`${FB_DB_URL}/rooms/${cwOnline.roomCode}.json`);
+        const room = await res.json();
+        const me = room[cwOnline.role] || { pct: 0 };
+        const opp = room[cwOnline.role === 'p1' ? 'p2' : 'p1'] || { name: 'Rakip', pct: 0 };
+        if (me.pct > opp.pct) {
+          beep('ok'); addXP(60, 'bulmaca');
+          alert(`Süre Doldu! %${me.pct} ile ${opp.name} (%${opp.pct}) karşısında kazandınız! (+60 XP)`);
+        } else if (opp.pct > me.pct) {
+          beep('bad');
+          alert(`Süre Doldu! ${opp.name} (%${opp.pct}) daha yüksek oranla kazandı.`);
+        } else {
+          alert(`Süre Doldu! %${me.pct} eşitlikle berabere bitti.`);
+        }
+      } catch (e) {
+        alert('Süre doldu!');
+      }
+    }
+
+    function generateCrossword() {
+      cwGrid = Array.from({ length: CW_SIZE }, () => Array(CW_SIZE).fill(null));
+      cwWords = [];
+      const pool = shuffle(ALL_WORDS.filter(x => {
+        const w = normalizeTrWord(x.word);
+        return w.length >= 4 && w.length <= 8 && !x.word.includes(' ');
+      })).map(x => ({ word: normalizeTrWord(x.word), meaning: x.meaning }));
+
+      // Place 1st word horizontally in center
+      const first = pool[0];
+      const startC = Math.floor((CW_SIZE - first.word.length) / 2);
+      placeCwWord(first.word, first.meaning, 4, startC, 'H', 1);
+
+      let num = 2;
+      for (let i = 1; i < pool.length && cwWords.length < 6; i++) {
+        const cand = pool[i];
+        let placed = false;
+        for (const existing of cwWords) {
+          if (placed) break;
+          for (let ei = 0; ei < existing.word.length; ei++) {
+            for (let ci = 0; ci < cand.word.length; ci++) {
+              if (existing.word[ei] === cand.word[ci]) {
+                const newDir = existing.dir === 'H' ? 'V' : 'H';
+                const r = newDir === 'V' ? existing.r - ci : existing.r + ei;
+                const c = newDir === 'V' ? existing.c + ei : existing.c - ci;
+                if (canPlaceCw(cand.word, r, c, newDir)) {
+                  placeCwWord(cand.word, cand.meaning, r, c, newDir, num++);
+                  placed = true;
+                  break;
+                }
+              }
+            }
+            if (placed) break;
+          }
+        }
+      }
+      cwSelected = { r: cwWords[0].r, c: cwWords[0].c, dir: cwWords[0].dir };
+    }
+
+    function canPlaceCw(word, r, c, dir) {
+      if (r < 0 || c < 0) return false;
+      if (dir === 'H' && c + word.length > CW_SIZE) return false;
+      if (dir === 'V' && r + word.length > CW_SIZE) return false;
+      for (let i = 0; i < word.length; i++) {
+        const rr = dir === 'V' ? r + i : r;
+        const cc = dir === 'H' ? c + i : c;
+        const cell = cwGrid[rr][cc];
+        if (cell && cell.ans !== word[i]) return false;
+      }
+      return true;
+    }
+
+    function placeCwWord(word, meaning, r, c, dir, num) {
+      cwWords.push({ word, meaning, r, c, dir, num });
+      for (let i = 0; i < word.length; i++) {
+        const rr = dir === 'V' ? r + i : r;
+        const cc = dir === 'H' ? c + i : c;
+        if (!cwGrid[rr][cc]) cwGrid[rr][cc] = { ans: word[i], val: '', num: i === 0 ? num : null };
+        else if (i === 0 && !cwGrid[rr][cc].num) cwGrid[rr][cc].num = num;
+      }
+    }
+
+    function renderCrossword() {
+      const board = document.getElementById('cwBoard');
+      board.style.gridTemplateColumns = `repeat(${CW_SIZE}, 1fr)`;
+
+      const activeWord = cwWords.find(w => {
+        for (let i = 0; i < w.word.length; i++) {
+          const rr = w.dir === 'V' ? w.r + i : w.r;
+          const cc = w.dir === 'H' ? w.c + i : w.c;
+          if (rr === cwSelected.r && cc === cwSelected.c && w.dir === cwSelected.dir) return true;
+        }
+        return false;
+      }) || cwWords.find(w => {
+        for (let i = 0; i < w.word.length; i++) {
+          const rr = w.dir === 'V' ? w.r + i : w.r;
+          const cc = w.dir === 'H' ? w.c + i : w.c;
+          if (rr === cwSelected.r && cc === cwSelected.c) return true;
+        }
+        return false;
+      }) || cwWords[0];
+
+      document.getElementById('cwClueText').textContent = `${activeWord.num}. (${activeWord.dir === 'H' ? 'Yatay →' : 'Dikey ↓'}): ${activeWord.meaning}`;
+
+      const highlightSet = new Set();
+      for (let i = 0; i < activeWord.word.length; i++) {
+        const rr = activeWord.dir === 'V' ? activeWord.r + i : activeWord.r;
+        const cc = activeWord.dir === 'H' ? activeWord.c + i : activeWord.c;
+        highlightSet.add(`${rr},${cc}`);
+      }
+
+      let html = '';
+      for (let r = 0; r < CW_SIZE; r++) {
+        for (let c = 0; c < CW_SIZE; c++) {
+          const cell = cwGrid[r][c];
+          if (!cell) {
+            html += `<div class="cw-cell"></div>`;
+          } else {
+            const isSel = (r === cwSelected.r && c === cwSelected.c) ? 'selected-cell' : '';
+            const isHi = highlightSet.has(`${r},${c}`) ? 'word-highlight' : '';
+            const isOk = (cell.val && cell.val === cell.ans) ? 'solved-cell' : '';
+            html += `<div class="cw-cell active-cell ${isHi} ${isSel} ${isOk}" onclick="selectCwCell(${r},${c})">
+              ${cell.num ? `<span class="cw-num">${cell.num}</span>` : ''}${cell.val}
+            </div>`;
+          }
+        }
+      }
+      board.innerHTML = html;
+
+      document.getElementById('cwKeyboard').innerHTML = TR_KB.map(row => `<div class="kb-row">${row.map(k => {
+        const wide = (k === 'SİL' || k === 'GİR') ? 'wide' : '';
+        return `<button class="kb-key ${wide}" onclick="cwKey('${k}')">${k}</button>`;
+      }).join('')}</div>`).join('');
+    }
+
+    function selectCwCell(r, c) {
+      if (cwSelected.r === r && cwSelected.c === c) {
+        cwSelected.dir = cwSelected.dir === 'H' ? 'V' : 'H';
+      } else {
+        cwSelected.r = r; cwSelected.c = c;
+      }
+      renderCrossword();
+    }
+
+    function cwKey(k) {
+      const cell = cwGrid[cwSelected.r][cwSelected.c];
+      if (!cell) return;
+      if (k === 'SİL') {
+        cell.val = '';
+      } else if (k !== 'GİR') {
+        cell.val = k;
+        beep('tap');
+        // Advance cursor
+        const nr = cwSelected.dir === 'V' ? cwSelected.r + 1 : cwSelected.r;
+        const nc = cwSelected.dir === 'H' ? cwSelected.c + 1 : cwSelected.c;
+        if (nr < CW_SIZE && nc < CW_SIZE && cwGrid[nr][nc]) {
+          cwSelected.r = nr; cwSelected.c = nc;
+        }
+        checkCrosswordWin();
+      }
+      renderCrossword();
+    }
+
+    function revealCrosswordLetter() {
+      const cell = cwGrid[cwSelected.r][cwSelected.c];
+      if (cell) {
+        cell.val = cell.ans;
+        beep('ok');
+        checkCrosswordWin();
+        renderCrossword();
+      }
+    }
+
+    function checkCrosswordWin() {
+      let allDone = true;
+      for (let r = 0; r < CW_SIZE; r++) {
+        for (let c = 0; c < CW_SIZE; c++) {
+          if (cwGrid[r][c] && cwGrid[r][c].val !== cwGrid[r][c].ans) allDone = false;
+        }
+      }
+      if (cwMode === 'online') {
+        syncMyOnlineProgress(allDone);
+      }
+      if (allDone) {
+        if (cwMode === 'online' && !cwOnline.finished) {
+          cwOnline.finished = true;
+          stopOnlineTimers();
+          beep('ok');
+          addXP(60, 'bulmaca');
+          setTimeout(() => alert('Tebrikler! Rakibinizden önce bulmacayı tamamlayarak kazandınız (+60 XP).'), 150);
+        } else if (cwMode === 'solo') {
+          beep('ok');
+          addXP(45, 'bulmaca');
+          setTimeout(() => alert('Tebrikler! Çengel bulmacayı eksiksiz çözdünüz (+45 XP).'), 150);
+        }
+      }
+    }
+
+    // ==================== MODULE 4: GÖRSEL EZBER KARTLARI (SVG İLLÜSTRASYON) ====================
+    let fcCurrent = null, fcFlipped = false;
+
+    function getVisualSvgForConcept(item) {
+      const text = (item.word + ' ' + item.meaning).toLowerCase();
+      // 1. Cosmos / Light / Sun / Mirror / Star
+      if (/güneş|nur|ışık|ayna|yıldız|kainat|sema|gök|tecelli|ehadiyet/.test(text)) {
+        return `<svg width="110" height="96" viewBox="0 0 120 100">
+          <circle cx="60" cy="46" r="22" fill="#E8C568" stroke="#6E0D25" stroke-width="2.5"/>
+          <g stroke="#C81D25" stroke-width="2.5" stroke-linecap="round">
+            <line x1="60" y1="10" x2="60" y2="18"/><line x1="60" y1="74" x2="60" y2="82"/>
+            <line x1="24" y1="46" x2="32" y2="46"/><line x1="88" y1="46" x2="96" y2="46"/>
+            <line x1="35" y1="21" x2="41" y2="27"/><line x1="79" y1="65" x2="85" y2="71"/>
+            <line x1="85" y1="21" x2="79" y2="27"/><line x1="41" y1="65" x2="35" y2="71"/>
+          </g>
+          <rect x="34" y="84" width="52" height="8" rx="4" fill="#6E0D25"/>
+        </svg>`;
+      }
+      // 2. Nature / Tree / Seed / Spring / Flower
+      if (/ağaç|çekirdek|bahar|çiçek|meyve|tohum|gül|haşir|toprak|yağmur/.test(text)) {
+        return `<svg width="110" height="96" viewBox="0 0 120 100">
+          <path d="M60 84 V52" stroke="#4A0716" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="36" r="24" fill="#2E7D32" opacity="0.88" stroke="#E8C568" stroke-width="2"/>
+          <circle cx="44" cy="44" r="14" fill="#388E3C"/>
+          <circle cx="76" cy="44" r="14" fill="#388E3C"/>
+          <circle cx="54" cy="30" r="3" fill="#C81D25"/><circle cx="68" cy="38" r="3" fill="#C81D25"/>
+          <ellipse cx="60" cy="86" rx="34" ry="6" fill="#C89D3C"/>
+        </svg>`;
+      }
+      // 3. Balance / Justice / Scale / Measure / Ene
+      if (/mizan|adalet|terazi|ölçü|ene|kıyas|iktisat|denge/.test(text)) {
+        return `<svg width="110" height="96" viewBox="0 0 120 100">
+          <line x1="60" y1="18" x2="60" y2="82" stroke="#4A0716" stroke-width="4" stroke-linecap="round"/>
+          <line x1="26" y1="32" x2="94" y2="32" stroke="#C89D3C" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M18 56 Q26 68 34 56 Z" fill="#C81D25"/><line x1="26" y1="32" x2="18" y2="56" stroke="#6E0D25" stroke-width="1.5"/><line x1="26" y1="32" x2="34" y2="56" stroke="#6E0D25" stroke-width="1.5"/>
+          <path d="M86 56 Q94 68 102 56 Z" fill="#C81D25"/><line x1="94" y1="32" x2="86" y2="56" stroke="#6E0D25" stroke-width="1.5"/><line x1="94" y1="32" x2="102" y2="56" stroke="#6E0D25" stroke-width="1.5"/>
+          <rect x="40" y="82" width="40" height="7" rx="3.5" fill="#4A0716"/>
+        </svg>`;
+      }
+      // 4. Default: Open Risale Book & Pen Motif
+      return `<svg width="110" height="96" viewBox="0 0 120 100">
+        <path d="M20 26 Q40 20 60 30 Q80 20 100 26 V76 Q80 68 60 78 Q40 68 20 76 Z" fill="#FFFDF7" stroke="#6E0D25" stroke-width="3"/>
+        <line x1="60" y1="30" x2="60" y2="78" stroke="#C89D3C" stroke-width="2.5"/>
+        <line x1="28" y1="40" x2="52" y2="42" stroke="#C81D25" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="28" y1="52" x2="52" y2="54" stroke="#6E0D25" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="68" y1="42" x2="92" y2="40" stroke="#C81D25" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="68" y1="54" x2="92" y2="52" stroke="#6E0D25" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function openFlashcards() {
+      openView('viewFlashcards');
+      nextFlashcard(false);
+    }
+
+    function nextFlashcard(learned) {
+      if (learned) { beep('ok'); addXP(15, 'kart'); }
+      fcCurrent = ALL_WORDS[Math.floor(Math.random() * ALL_WORDS.length)];
+      fcFlipped = false;
+      document.getElementById('fcWordText').textContent = fcCurrent.word;
+      document.getElementById('fcSvgContainer').innerHTML = getVisualSvgForConcept(fcCurrent);
+      document.getElementById('fcFrontHint').style.display = 'block';
+      document.getElementById('fcBackContent').style.display = 'none';
+      document.getElementById('fcMeaningText').textContent = `(${fcCurrent.meaning})`;
+      document.getElementById('fcTabooTags').textContent = 'Anahtar Kelimeler: ' + fcCurrent.taboo.join(' • ');
+    }
+
+    function flipFlashcard() {
+      fcFlipped = !fcFlipped;
+      beep('tap');
+      document.getElementById('fcFrontHint').style.display = fcFlipped ? 'none' : 'block';
+      document.getElementById('fcBackContent').style.display = fcFlipped ? 'block' : 'none';
+    }
+
+    function toggleFlashFav() {
+      if (!fcCurrent) return;
+      toggleFavWord(fcCurrent.word);
+      alert(`"${fcCurrent.word}" Kelime Defterinize kaydedildi/güncellendi.`);
+    }
+
+    // ==================== MODULE 5: VECİZE TAMAMLAMA ====================
+    let curVecize = null, vecizeFilled = [];
+
+    function openVecize() {
+      openView('viewVecize');
+      nextVecize();
+    }
+
+    function nextVecize() {
+      curVecize = EXTRA.vecizeler[Math.floor(Math.random() * EXTRA.vecizeler.length)];
+      vecizeFilled = [];
+      document.getElementById('vecizeSource').textContent = curVecize.kaynak;
+      document.getElementById('vecizeFeedback').textContent = '';
+      renderVecize();
+    }
+
+    function resetVecize() {
+      vecizeFilled = [];
+      document.getElementById('vecizeFeedback').textContent = '';
+      renderVecize();
+    }
+
+    function renderVecize() {
+      let text = curVecize.tam;
+      curVecize.eksikler.forEach((word, idx) => {
+        const val = vecizeFilled[idx] || '.......';
+        text = text.replace(word, `<span class="blank-slot">${val}</span>`);
+      });
+      document.getElementById('vecizeSentenceBox').innerHTML = text;
+
+      const options = shuffle(curVecize.eksikler);
+      document.getElementById('vecizeChipsBox').innerHTML = options.map(w => {
+        const used = vecizeFilled.includes(w) ? 'used' : '';
+        return `<button class="chip-word ${used}" onclick="pickVecizeWord('${w}')">${w}</button>`;
+      }).join('');
+    }
+
+    function pickVecizeWord(w) {
+      if (vecizeFilled.length >= curVecize.eksikler.length) return;
+      vecizeFilled.push(w);
+      beep('tap');
+      renderVecize();
+      if (vecizeFilled.length === curVecize.eksikler.length) {
+        const isCorrect = vecizeFilled.every((val, i) => val === curVecize.eksikler[i]);
+        const fb = document.getElementById('vecizeFeedback');
+        if (isCorrect) {
+          beep('ok'); addXP(25, 'vecize');
+          fb.style.color = 'var(--green-ok)';
+          fb.textContent = 'Maşallah! Vecizeyi doğru tamamladınız (+25 XP).';
+        } else {
+          beep('bad');
+          fb.style.color = 'var(--red-primary)';
+          fb.textContent = 'Sıralama farklı oldu, Temizle butonuna basıp tekrar deneyin.';
+        }
+      }
+    }
+
+    // ==================== MODULE 6: LÜGAT EŞLEŞTİRME ====================
+    let matchPairs = [], selWordIdx = null, matchedCount = 0;
+
+    function openMatch() {
+      openView('viewMatch');
+      matchPairs = shuffle(ALL_WORDS).slice(0, 4);
+      selWordIdx = null; matchedCount = 0;
+      document.getElementById('matchScorePill').textContent = '0 / 4';
+      const wCol = document.getElementById('matchWordsCol');
+      const mCol = document.getElementById('matchMeaningsCol');
+
+      wCol.innerHTML = matchPairs.map((p, i) => `<button class="option-btn" id="mw_${i}" onclick="selectMatchWord(${i})"><strong>${p.word}</strong></button>`).join('');
+      const shuffledMeanings = shuffle(matchPairs.map((p, i) => ({ meaning: p.meaning, origIdx: i })));
+      mCol.innerHTML = shuffledMeanings.map((m, k) => `<button class="option-btn" id="mm_${m.origIdx}" onclick="selectMatchMeaning(${m.origIdx})">${m.meaning}</button>`).join('');
+    }
+
+    function selectMatchWord(i) {
+      selWordIdx = i;
+      document.querySelectorAll('#matchWordsCol .option-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('mw_' + i).classList.add('selected');
+    }
+
+    function selectMatchMeaning(origIdx) {
+      if (selWordIdx === null) return;
+      if (selWordIdx === origIdx) {
+        beep('ok');
+        document.getElementById('mw_' + origIdx).classList.add('ok');
+        document.getElementById('mm_' + origIdx).classList.add('ok');
+        document.getElementById('mw_' + origIdx).disabled = true;
+        document.getElementById('mm_' + origIdx).disabled = true;
+        selWordIdx = null;
+        matchedCount++;
+        document.getElementById('matchScorePill').textContent = `${matchedCount} / 4`;
+        if (matchedCount === 4) {
+          addXP(25, 'eslestirme');
+          setTimeout(() => openMatch(), 700);
+        }
+      } else {
+        beep('bad');
+        const btn = document.getElementById('mm_' + origIdx);
+        btn.classList.add('wrong');
+        setTimeout(() => btn.classList.remove('wrong'), 400);
+      }
+    }
+
+    // ==================== MODULE 7 & 8: HANGİ ESER & TEMSİL-HAKİKAT ====================
+    let quizMode = 'eser', qCount = 0, qAnswered = false;
+
+    function openEserQuiz() {
+      quizMode = 'eser'; qCount = 0;
+      document.getElementById('quizHeaderTitle').textContent = 'HANGİ ESER, HANGİ MESELE?';
+      openView('viewQuiz');
+      nextQuizQuestion();
+    }
+
+    function openTemsil() {
+      quizMode = 'temsil'; qCount = 0;
+      document.getElementById('quizHeaderTitle').textContent = 'TEMSİL & HAKİKAT';
+      openView('viewQuiz');
+      nextQuizQuestion();
+    }
+
+    function nextQuizQuestion() {
+      qCount++; qAnswered = false;
+      document.getElementById('quizCounter').textContent = `Soru ${qCount}`;
+      document.getElementById('quizFeedback').textContent = '';
+
+      if (quizMode === 'eser') {
+        const q = EXTRA.eser_sorulari[Math.floor(Math.random() * EXTRA.eser_sorulari.length)];
+        const correctText = q.secenekler[q.dogru];
+        const opts = shuffle(q.secenekler);
+        document.getElementById('quizQuestionText').textContent = q.soru;
+        renderQuizOptions(opts, correctText);
+      } else {
+        const list = shuffle(EXTRA.temsiller);
+        const target = list[0];
+        const opts = shuffle(list.slice(0, 4).map(x => x.hakikat));
+        document.getElementById('quizQuestionText').textContent = `Temsil: "${target.temsil}" — Bu benzetme hangi hakikati anlatır?`;
+        renderQuizOptions(opts, target.hakikat);
+      }
+    }
+
+    function renderQuizOptions(opts, correctText) {
+      document.getElementById('quizOptionsBox').innerHTML = opts.map((opt, idx) =>
+        `<button class="option-btn" id="qopt_${idx}" onclick="answerQuiz(${idx}, '${opt.replace(/'/g, "\'")}', '${correctText.replace(/'/g, "\'")}')">${opt}</button>`
+      ).join('');
+    }
+
+    function answerQuiz(idx, picked, correct) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const btn = document.getElementById('qopt_' + idx);
+      const fb = document.getElementById('quizFeedback');
+      if (picked === correct) {
+        btn.classList.add('ok'); beep('ok'); addXP(20, quizMode);
+        fb.style.color = 'var(--green-ok)'; fb.textContent = 'Doğru Cevap! (+20 XP)';
+      } else {
+        btn.classList.add('wrong'); beep('bad');
+        fb.style.color = 'var(--red-primary)'; fb.textContent = `Doğrusu: ${correct}`;
+      }
+    }
+
+    // ==================== MODULE 9: KELİME DEFTERİM & ROZETLER ====================
+    function openNotebook() {
+      openView('viewNotebook');
+      document.getElementById('nbTitle').textContent = 'KELİME DEFTERİM';
+      document.getElementById('nbBadge').textContent = `${userState.favorites.length} Kelime`;
+      const box = document.getElementById('nbContent');
+      if (userState.favorites.length === 0) {
+        box.innerHTML = `<div class="panel-box" style="text-align:center;">Henüz defterinize kelime eklemediniz. Tabu veya Görsel Kartlar'daki yıldız (☆) butonuna basarak zorlandığınız kavramları buraya kaydedebilirsiniz.</div>`;
+        return;
+      }
+      box.innerHTML = userState.favorites.map(w => {
+        const item = ALL_WORDS.find(x => x.word === w) || { word: w, meaning: '' };
+        return `<div class="panel-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div><strong>${item.word}</strong><div style="font-size:11.5px;color:#5C3A42;">${item.meaning}</div></div>
+          <button class="secondary-btn" onclick="toggleFavWord('${item.word}');openNotebook()">Sil</button>
+        </div>`;
+      }).join('');
+    }
+
+    function openBadges() {
+      openView('viewNotebook');
+      document.getElementById('nbTitle').textContent = 'TALEBELİK ROZETLERİ';
+      document.getElementById('nbBadge').textContent = `${userState.xp} XP`;
+      const badges = [
+        { icon: '🌱', title: 'İlk Adım', desc: 'Portala giriş yapıp 50 XP kazan', ok: userState.xp >= 50 },
+        { icon: '🌲', title: 'Barla Çınarı', desc: '250 XP barajını aş', ok: userState.xp >= 250 },
+        { icon: '📖', title: 'Mütalaa Talebesi', desc: 'Gerçek kitap okuma kaydı ekle', ok: (userState.booksLogged || 0) >= 1 },
+        { icon: '⭐', title: 'Lügat Toplayıcısı', desc: 'Kelime Defterine en az 3 kavram kaydet', ok: userState.favorites.length >= 3 },
+        { icon: '🏆', title: 'Hakikat Yolcusu', desc: '1000 XP zirvesine ulaş', ok: userState.xp >= 1000 }
+      ];
+      document.getElementById('nbContent').innerHTML = badges.map(b => `
+        <div class="panel-box" style="display:flex;align-items:center;gap:12px;opacity:${b.ok ? '1' : '0.52'};">
+          <div style="font-size:28px;">${b.icon}</div>
+          <div style="flex:1;"><strong>${b.title}</strong><div style="font-size:11.5px;">${b.desc}</div></div>
+          <span class="hud-tag">${b.ok ? 'KAZANILDI' : 'KİLİTLİ'}</span>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
